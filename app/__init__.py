@@ -5,7 +5,7 @@ from .extensions import db, login_manager
 
 def create_app(config_name: str | None = None) -> Flask:
     if config_name is None:
-        config_name = os.getenv("FLASK_ENV", "development")
+        config_name = os.getenv("APP_ENV", "development")
 
     app = Flask(__name__)
     app.config.from_object(config_map[config_name])
@@ -28,8 +28,5 @@ def create_app(config_name: str | None = None) -> Flask:
     app.register_blueprint(income_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(predictions_bp)
-
-    with app.app_context():
-        db.create_all()
 
     return app
