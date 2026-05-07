@@ -55,6 +55,10 @@ def _train_and_save(rows, model_path):
     os.makedirs(MODELS_DIR, exist_ok=True)
     joblib.dump(model, model_path)
 
+    # Evict cached entry so next prediction loads the fresh model
+    from .predict import _cache
+    _cache.pop(model_path, None)
+
 
 def maybe_retrain_user(user_id):
     """Called after each income record save. Retrains personal + community models if enough data."""

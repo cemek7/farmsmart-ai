@@ -7,15 +7,10 @@ from ..models.income import Income
 reports_bp = Blueprint("reports", __name__, url_prefix="/reports")
 
 
-@reports_bp.route("/")
-@login_required
-def index():
-    uid = current_user.id
-    year = request.args.get("year", type=int)
-    month = request.args.get("month", type=int)
-
-    expense_q = Expense.query.filter_by(user_id=uid)
-    income_q = Income.query.filter_by(user_id=uid)
+def get_financial_summary(user_id: int, year=None, month=None) -> dict:
+    """Compute financial aggregates for a user. Shared by reports and dashboard."""
+    expense_q = Expense.query.filter_by(user_id=user_id)
+    income_q = Income.query.filter_by(user_id=user_id)
 
     if year:
         expense_q = expense_q.filter(db.extract("year", Expense.date) == year)
@@ -29,7 +24,6 @@ def index():
 
     total_expense = sum(e.total for e in expenses)
     total_income = sum(i.amount for i in incomes)
-    net_profit = total_income - total_expense
 
     expense_by_crop: dict = {}
     for e in expenses:
@@ -39,13 +33,26 @@ def index():
     for i in incomes:
         income_by_crop[i.crop_type] = income_by_crop.get(i.crop_type, 0) + i.amount
 
+    return {
+        "total_expense": total_expense,
+        "total_income": total_income,
+        "net_profit": total_income - total_expense,
+        "expense_by_crop": expense_by_crop,
+        "income_by_crop": income_by_crop,
+        "expenses": expenses,
+        "incomes": incomes,
+    }
+
+
+@reports_bp.route("/")
+@login_required
+def index():
+    year = request.args.get("year", type=int)
+    month = request.args.get("month", type=int)
+    summary = get_financial_summary(current_user.id, year=year, month=month)
     return render_template(
         "reports/index.html",
-        total_expense=total_expense,
-        total_income=total_income,
-        net_profit=net_profit,
-        expense_by_crop=expense_by_crop,
-        income_by_crop=income_by_crop,
+        **summary,
         selected_year=year,
         selected_month=month,
     )

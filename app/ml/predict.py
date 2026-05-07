@@ -43,7 +43,10 @@ def predict_revenue(
     if model is None:
         raise RuntimeError("No model available. Run: python app/ml/train_baseline.py")
 
-    crop_encoded = CROP_ENCODER.get(crop_type.lower(), 0)
+    crop_lower = crop_type.lower()
+    if crop_lower not in CROP_ENCODER:
+        raise ValueError(f"Unknown crop type: {crop_type!r}. Supported: {list(CROP_ENCODER)}")
+    crop_encoded = CROP_ENCODER[crop_lower]
     X = np.array([[seed_cost, fertilizer_cost, labor_cost,
                    irrigation_cost, transport_cost, farm_size, crop_encoded]])
     revenue = float(model.predict(X)[0])
