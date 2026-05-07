@@ -1,2 +1,44 @@
 {% extends "base.html" %}
-{% block content %}<h2>Expenses</h2>{% endblock %}
+{% block title %}Expenses — FarmSmart AI{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>My Expenses</h3>
+  <a href="{{ url_for('expenses.add_expense') }}" class="btn btn-success">+ Add Expense</a>
+</div>
+{% if expenses %}
+<table class="table table-hover table-bordered">
+  <thead class="table-success">
+    <tr>
+      <th>Date</th><th>Crop</th><th>Seeds (&#8358;)</th><th>Fertilizer (&#8358;)</th>
+      <th>Labor (&#8358;)</th><th>Irrigation (&#8358;)</th><th>Transport (&#8358;)</th><th>Other (&#8358;)</th>
+      <th>Total (&#8358;)</th><th>Farm (ha)</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in expenses %}
+    <tr>
+      <td>{{ e.date }}</td>
+      <td>{{ e.crop_type }}</td>
+      <td>{{ "{:,.0f}".format(e.seed_cost) }}</td>
+      <td>{{ "{:,.0f}".format(e.fertilizer_cost) }}</td>
+      <td>{{ "{:,.0f}".format(e.labor_cost) }}</td>
+      <td>{{ "{:,.0f}".format(e.irrigation_cost) }}</td>
+      <td>{{ "{:,.0f}".format(e.transport_cost) }}</td>
+      <td>{{ "{:,.0f}".format(e.other_cost) }}</td>
+      <td class="fw-bold">{{ "{:,.0f}".format(e.total) }}</td>
+      <td>{{ e.farm_size }}</td>
+      <td>
+        <a href="{{ url_for('expenses.edit_expense', expense_id=e.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+        <form method="POST" action="{{ url_for('expenses.delete_expense', expense_id=e.id) }}" class="d-inline"
+              onsubmit="return confirm('Delete this expense?')">
+          <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <div class="alert alert-info">No expenses recorded yet. <a href="{{ url_for('expenses.add_expense') }}">Add your first one.</a></div>
+{% endif %}
+{% endblock %}
