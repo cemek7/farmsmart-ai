@@ -38,7 +38,10 @@ def add_income():
             return render_template("income/form.html", record=None, action="Add", expenses=user_expenses)
 
         raw_expense_id = request.form.get("expense_id", "").strip()
-        expense_id = int(raw_expense_id) if raw_expense_id else None
+        try:
+            expense_id = int(raw_expense_id) if raw_expense_id else None
+        except ValueError:
+            expense_id = None
         if expense_id is not None:
             exp = db.session.get(Expense, expense_id)
             if exp is None or exp.user_id != current_user.id:
@@ -91,7 +94,10 @@ def edit_income(income_id):
             return render_template("income/form.html", record=record, action="Edit", expenses=user_expenses)
 
         raw_expense_id = request.form.get("expense_id", "").strip()
-        expense_id = int(raw_expense_id) if raw_expense_id else None
+        try:
+            expense_id = int(raw_expense_id) if raw_expense_id else None
+        except ValueError:
+            expense_id = None
         if expense_id is not None:
             exp = db.session.get(Expense, expense_id)
             if exp is None or exp.user_id != current_user.id:

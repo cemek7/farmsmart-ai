@@ -11,7 +11,7 @@ class Income(db.Model):
     quantity = db.Column(db.Float, nullable=False)
     date = db.Column(db.Date, nullable=False)
     # Optional: link this harvest back to its expense season
-    expense_id = db.Column(db.Integer, db.ForeignKey("expenses.id"), nullable=True)
+    expense_id = db.Column(db.Integer, db.ForeignKey("expenses.id", ondelete="SET NULL"), nullable=True)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     @property
