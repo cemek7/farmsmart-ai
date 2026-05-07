@@ -1,2 +1,113 @@
 {% extends "base.html" %}
-{% block content %}<h2>Predictions</h2>{% endblock %}
+{% block title %}Predict Revenue — FarmSmart AI{% endblock %}
+{% block content %}
+
+{% if current_tier %}
+{% set tier_color, tier_name, tier_desc = tier_labels[current_tier] %}
+<div class="alert alert-{{ tier_color }} mb-4">
+  <strong>Active Model: {{ tier_name }}</strong> — {{ tier_desc }}
+  {% if current_tier == 'baseline' %}
+    <a href="{{ url_for('income.add_income') }}" class="alert-link">Link a harvest →</a>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card shadow">
+      <div class="card-header bg-success text-white">
+        <h5>AI Revenue Prediction</h5>
+        <small>Enter your planned costs to estimate expected revenue</small>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label">Crop Type</label>
+            <select name="crop_type" class="form-select" required>
+              {% for crop in crops %}
+                <option value="{{ crop }}" {% if result and result.crop_type == crop %}selected{% endif %}>
+                  {{ crop | title }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row g-2">
+            {% for name, label in [
+              ('seed_cost','Seed Cost'),('fertilizer_cost','Fertilizer'),
+              ('labor_cost','Labor'),('irrigation_cost','Irrigation'),
+              ('transport_cost','Transport'),('farm_size','Farm Size (ha)')
+            ] %}
+            <div class="col-6">
+              <label class="form-label">{{ label }} {% if name != 'farm_size' %}(₦){% endif %}</label>
+              <input type="number" step="0.01" min="0" name="{{ name }}" class="form-control"
+                     placeholder="0" required>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-success w-100">Predict Revenue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    {% if result %}
+    {% set r_tier_color, r_tier_name, _ = tier_labels[result.tier] %}
+    <div class="card shadow border-success">
+      <div class="card-header bg-success text-white">
+        <h5>Predicted Revenue — {{ result.crop_type | title }}</h5>
+        <small>Model: {{ r_tier_name }}</small>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 text-center">
+          <div class="col-6">
+            <div class="card text-bg-primary">
+              <div class="card-body">
+                <h6>Predicted Revenue</h6>
+                <h3>₦{{ "{:,.0f}".format(result.revenue) }}</h3>
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card {{ 'text-bg-success' if result.profit >= 0 else 'text-bg-danger' }}">
+              <div class="card-body">
+                <h6>Predicted Profit</h6>
+                <h3>₦{{ "{:,.0f}".format(result.profit) }}</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card h-100 d-flex align-items-center justify-content-center text-muted">
+      <div class="text-center p-4">
+        <h1>🌾</h1>
+        <p>Enter your planned costs and click <strong>Predict Revenue</strong>.</p>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if history %}
+    <div class="card mt-3">
+      <div class="card-header">Recent Predictions</div>
+      <ul class="list-group list-group-flush">
+        {% for p in history %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ p.crop_type | title }} — {{ p.created_at.strftime('%Y-%m-%d') }}
+            <span class="badge bg-{{ tier_labels[p.model_tier][0] }} ms-1">{{ tier_labels[p.model_tier][1] }}</span>
+          </span>
+          <span class="{{ 'text-success' if p.predicted_profit >= 0 else 'text-danger' }} fw-bold">
+            ₦{{ "{:,.0f}".format(p.predicted_profit) }}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
