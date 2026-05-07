@@ -1,7 +1,7 @@
 import os
 from flask import Flask
 from .config import config_map
-from .extensions import db, login_manager
+from .extensions import db, login_manager, csrf
 
 def create_app(config_name: str | None = None) -> Flask:
     if config_name is None:
@@ -12,6 +12,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     db.init_app(app)
     login_manager.init_app(app)
+    csrf.init_app(app)
 
     from . import models  # noqa: F401
 
