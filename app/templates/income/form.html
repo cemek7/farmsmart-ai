@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Income — FarmSmart AI{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow">
+      <div class="card-header bg-success text-white">
+        <h4>{{ action }} Income Record</h4>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label">Crop Type</label>
+            <input type="text" name="crop_type" class="form-control"
+                   value="{{ record.crop_type if record else '' }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Quantity Sold (kg)</label>
+            <input type="number" step="0.01" min="0.01" name="quantity" class="form-control"
+                   value="{{ record.quantity if record else '' }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Total Amount Received (₦)</label>
+            <input type="number" step="0.01" min="0.01" name="amount" class="form-control"
+                   value="{{ record.amount if record else '' }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Harvest Date</label>
+            <input type="date" name="date" class="form-control"
+                   value="{{ record.date if record else '' }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Link to Expense Season <span class="text-muted">(optional — improves AI predictions)</span></label>
+            <select name="expense_id" class="form-select">
+              <option value="">— Not linked —</option>
+              {% for e in expenses %}
+              <option value="{{ e.id }}"
+                {% if record and record.expense_id == e.id %}selected{% endif %}>
+                {{ e.crop_type }} | {{ e.date }} | ₦{{ "{:,.0f}".format(e.total) }} total cost
+              </option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Linking this harvest to its expense season trains a personalised AI model.</div>
+          </div>
+          <button type="submit" class="btn btn-success">{{ action }}</button>
+          <a href="{{ url_for('income.list_income') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
