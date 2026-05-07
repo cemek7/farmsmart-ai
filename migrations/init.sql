@@ -1,7 +1,7 @@
 CREATE DATABASE IF NOT EXISTS farmsmart;
 USE farmsmart;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE users (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE expenses (
+CREATE TABLE IF NOT EXISTS expenses (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     crop_type VARCHAR(50) NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE expenses (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE income (
+CREATE TABLE IF NOT EXISTS income (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     crop_type VARCHAR(50) NOT NULL,
@@ -38,7 +38,9 @@ CREATE TABLE income (
     FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE SET NULL
 );
 
-CREATE TABLE predictions (
+CREATE INDEX idx_income_expense_id ON income(expense_id);
+
+CREATE TABLE IF NOT EXISTS predictions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     crop_type VARCHAR(50) NOT NULL,

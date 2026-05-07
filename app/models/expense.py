@@ -18,11 +18,17 @@ class Expense(db.Model):
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     # back-reference: income records that used this expense as their training pair
-    harvests = db.relationship("Income", backref="linked_expense", lazy=True)
+    harvests = db.relationship(
+        "Income",
+        backref="linked_expense",
+        lazy=True,
+        passive_deletes=True,
+    )
 
     @property
     def total(self) -> float:
         return (
-            self.seed_cost + self.fertilizer_cost + self.labor_cost
-            + self.irrigation_cost + self.transport_cost + self.other_cost
+            (self.seed_cost or 0.0) + (self.fertilizer_cost or 0.0)
+            + (self.labor_cost or 0.0) + (self.irrigation_cost or 0.0)
+            + (self.transport_cost or 0.0) + (self.other_cost or 0.0)
         )
