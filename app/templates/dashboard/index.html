@@ -1,2 +1,128 @@
 {% extends "base.html" %}
-{% block content %}<h2>Dashboard</h2>{% endblock %}
+{% block title %}Dashboard — FarmSmart AI{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Welcome, {{ current_user.name }} 👋</h3>
+  <a href="{{ url_for('predictions.index') }}" class="btn btn-success">🤖 Get AI Prediction</a>
+</div>
+
+{% if current_tier %}
+<div class="alert alert-secondary mb-3">
+  AI Model: <strong>{{ tier_labels[current_tier] }}</strong>
+  {% if current_tier == 'baseline' %}
+    — <a href="{{ url_for('income.add_income') }}">Link harvests to expenses</a> to upgrade to a personal model.
+  {% endif %}
+  ({{ paired_count }} of 5 training pairs recorded)
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card text-bg-danger">
+      <div class="card-body">
+        <h6>Total Expenses</h6>
+        <h3>₦{{ "{:,.0f}".format(total_expense) }}</h3>
+        <small>{{ expense_count }} records</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-success">
+      <div class="card-body">
+        <h6>Total Income</h6>
+        <h3>₦{{ "{:,.0f}".format(total_income) }}</h3>
+        <small>{{ income_count }} records</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card {{ 'text-bg-success' if net_profit >= 0 else 'text-bg-danger' }}">
+      <div class="card-body">
+        <h6>Net Profit/Loss</h6>
+        <h3>₦{{ "{:,.0f}".format(net_profit) }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-primary">
+      <div class="card-body">
+        <h6>AI Training Pairs</h6>
+        <h3>{{ paired_count }} / 5</h3>
+        <small>needed for personal model</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if monthly_data %}
+<div class="card mb-4">
+  <div class="card-header">Monthly Overview</div>
+  <div class="card-body">
+    <canvas id="monthlyChart" height="80"></canvas>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        Recent Expenses
+        <a href="{{ url_for('expenses.add_expense') }}" class="btn btn-sm btn-success">+ Add</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for e in recent_expenses %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ e.crop_type }} — {{ e.date }}</span>
+          <span class="text-danger fw-bold">₦{{ "{:,.0f}".format(e.total) }}</span>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">No expenses yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        Recent Income
+        <a href="{{ url_for('income.add_income') }}" class="btn btn-sm btn-success">+ Add</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for i in recent_incomes %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ i.crop_type }} — {{ i.date }}
+            {% if i.is_paired %}<span class="badge bg-success ms-1">paired</span>{% endif %}
+          </span>
+          <span class="text-success fw-bold">₦{{ "{:,.0f}".format(i.amount) }}</span>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">No income yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if monthly_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const labels   = {{ monthly_data.keys()  | list | tojson }};
+  const expenses = [{% for v in monthly_data.values() %}{{ v.expense }},{% endfor %}];
+  const incomes  = [{% for v in monthly_data.values() %}{{ v.income }},{% endfor %}];
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Expenses', data: expenses, backgroundColor: '#dc3545' },
+        { label: 'Income',   data: incomes,  backgroundColor: '#198754' }
+      ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endif %}
+{% endblock %}
