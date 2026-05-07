@@ -1,2 +1,90 @@
 {% extends "base.html" %}
-{% block content %}<h2>Reports</h2>{% endblock %}
+{% block title %}Reports — FarmSmart AI{% endblock %}
+{% block content %}
+<h3 class="mb-3">Financial Reports</h3>
+
+<form class="row g-2 mb-4" method="GET">
+  <div class="col-auto">
+    <select name="year" class="form-select">
+      <option value="">All Years</option>
+      {% for y in range(2022, 2028) %}
+        <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="month" class="form-select">
+      <option value="">All Months</option>
+      {% for m in range(1, 13) %}
+        <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-success">Filter</button>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-secondary">Reset</a>
+  </div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-bg-danger">
+      <div class="card-body">
+        <h6>Total Expenses</h6>
+        <h3>₦{{ "{:,.0f}".format(total_expense) }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-success">
+      <div class="card-body">
+        <h6>Total Income</h6>
+        <h3>₦{{ "{:,.0f}".format(total_income) }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card {{ 'text-bg-success' if net_profit >= 0 else 'text-bg-danger' }}">
+      <div class="card-body">
+        <h6>Net Profit / Loss</h6>
+        <h3>₦{{ "{:,.0f}".format(net_profit) }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">Expenses by Crop</div>
+      <div class="card-body"><canvas id="expenseChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">Income by Crop</div>
+      <div class="card-body"><canvas id="incomeChart"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const expenseData = {{ expense_by_crop | tojson }};
+  const incomeData  = {{ income_by_crop  | tojson }};
+  const expColors = ['#dc3545','#fd7e14','#ffc107','#20c997','#0dcaf0','#6c757d'];
+  const incColors = ['#198754','#0d6efd','#6f42c1','#d63384','#20c997','#ffc107'];
+  function makeChart(id, data, colors) {
+    if (!Object.keys(data).length) return;
+    new Chart(document.getElementById(id), {
+      type: 'doughnut',
+      data: { labels: Object.keys(data), datasets: [{ data: Object.values(data), backgroundColor: colors }] },
+      options: { plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+  makeChart('expenseChart', expenseData, expColors);
+  makeChart('incomeChart',  incomeData,  incColors);
+</script>
+{% endblock %}
