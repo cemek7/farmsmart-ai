@@ -15,5 +15,5 @@ class Prediction(db.Model):
     farm_size = db.Column(db.Float, nullable=False)
     predicted_revenue = db.Column(db.Float, nullable=False)
     predicted_profit = db.Column(db.Float, nullable=False)
-    model_tier = db.Column(db.String(20), nullable=False)  # "personal" | "community" | "baseline"
+    model_used = db.Column(db.String(20), nullable=False)  # "personal" | "community" | "baseline"
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))

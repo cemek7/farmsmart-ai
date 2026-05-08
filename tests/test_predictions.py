@@ -32,4 +32,4 @@ def test_predict_stores_model_tier(client, app):
     with app.app_context():
         p = Prediction.query.first()
         assert p is not None
-        assert p.model_tier in ("personal", "community", "baseline")
+        assert p.model_used in ("personal", "community", "baseline")

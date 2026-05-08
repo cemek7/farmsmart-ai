@@ -38,7 +38,7 @@ def predict_revenue(
     farm_size: float,
     crop_type: str,
 ) -> tuple[float, float, str]:
-    """Returns (predicted_revenue, predicted_profit, model_tier)."""
+    """Returns (predicted_revenue, predicted_profit, model_used)."""
     model, tier = get_model_for_user(user_id)
     if model is None:
         raise RuntimeError("No model available. Run: python app/ml/train_baseline.py")

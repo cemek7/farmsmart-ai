@@ -63,7 +63,7 @@ def index():
                 farm_size=farm_size,
                 predicted_revenue=revenue,
                 predicted_profit=profit,
-                model_tier=tier,
+                model_used=tier,
             )
             db.session.add(record)
             db.session.commit()

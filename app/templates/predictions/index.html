@@ -98,7 +98,7 @@
         {% for p in history %}
         <li class="list-group-item d-flex justify-content-between align-items-center">
           <span>{{ p.crop_type | title }} — {{ p.created_at.strftime('%Y-%m-%d') }}
-            <span class="badge bg-{{ tier_labels[p.model_tier][0] }} ms-1">{{ tier_labels[p.model_tier][1] }}</span>
+            <span class="badge bg-{{ tier_labels[p.model_used][0] }} ms-1">{{ tier_labels[p.model_used][1] }}</span>
           </span>
           <span class="{{ 'text-success' if p.predicted_profit >= 0 else 'text-danger' }} fw-bold">
             ₦{{ "{:,.0f}".format(p.predicted_profit) }}
